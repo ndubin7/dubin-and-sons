@@ -1,286 +1,275 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Order Online · Dubin & Sons Smokehouse</title>
-<meta name="description" content="Order kosher smoked brisket, salmon, chicken, sides and bakery from Dubin & Sons Smokehouse.">
-<meta name="theme-color" content="#1b1714">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Online — Dubin &amp; Sons Smokehouse</title>
+<meta name="description" content="Order smoked brisket, salmon, chicken, sides and bakery from Dubin &amp; Sons kosher smokehouse.">
+<meta property="og:title" content="Order Online — Dubin &amp; Sons Smokehouse">
+<meta property="og:description" content="Homemade American-style kosher BBQ. Pick your cuts and order in minutes.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preload" as="image" href="assets/hero-brisket.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bebas+Neue&display=swap">
+<link rel="stylesheet" href="assets/lovable.css">
+<style>.hidden{display:none!important}</style>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="brandline">
-      <span class="logo-mark">Dubin &amp; Sons</span>
-      <nav><a href="#menu">Menu</a><a href="testimonials.html">Reviews</a></nav>
+<main id="app">
+  <header class="relative overflow-hidden">
+    <img src="assets/hero-brisket.jpg" alt="Smoked brisket on the grill" width="1600" height="1008" class="absolute inset-0 h-full w-full object-cover opacity-60">
+    <div class="absolute inset-0 bg-gradient-to-b from-background/30 via-background/40 to-background"></div>
+    <div class="relative mx-auto max-w-3xl px-6 pb-16 pt-24 text-center">
+      <img src="assets/dubin-logo.jpg" alt="Dubin &amp; Sons logo" width="64" height="64" class="mx-auto mb-4 h-14 w-14 rounded-full object-cover">
+      <p class="text-sm uppercase tracking-[0.3em] text-accent">Kosher Kitchen</p>
+      <h1 class="mt-3 text-7xl leading-none md:text-8xl">Dubin &amp; Sons</h1>
+      <p class="mt-2 text-xl font-display tracking-widest text-primary">Smokehouse</p>
+      <p class="mx-auto mt-6 max-w-md text-foreground/85">Homemade American-style eats. Limited quantities — pick your cuts below and place your order.</p>
+      <a href="#order" class="mt-8 inline-block rounded-md bg-primary px-8 py-3 font-display text-2xl tracking-wider text-primary-foreground">Order now</a>
     </div>
-    <p class="kicker">Kosher · Smokehouse</p>
-    <h1>Low &amp; slow,<br><em>made by family.</em></h1>
-    <p class="sub">Smoked brisket, salmon and chicken, homemade sides and fresh bakes. Order for this week below.</p>
-    <a class="btn light" href="#menu">Order now</a>
+  </header>
+
+  <form id="order" class="mx-auto max-w-3xl space-y-10 px-5 pb-40" novalidate>
+    <div id="banners" class="space-y-3"></div>
+    <div id="menu" class="space-y-10"><p class="text-center text-muted-foreground">Loading menu…</p></div>
+
+    <section id="freeSide" class="rounded-lg border border-accent/50 bg-card p-4 hidden">
+      <h3 class="text-2xl text-accent">Your free small side</h3>
+      <p class="text-sm text-muted-foreground" id="freeSideText"></p>
+      <select id="freeSideSel" class="w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring mt-3">
+        <option>Coleslaw</option><option>Pickles</option><option>Half coleslaw, half pickles</option>
+      </select>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="border-b border-border pb-2 text-4xl text-primary">Your details</h2>
+      <input id="name" class="w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Full name" maxlength="100" autocomplete="name">
+      <input id="phone" class="w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Phone number (e.g. 050-1234567)" type="tel" maxlength="20" autocomplete="tel">
+      <textarea id="notes" class="w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Notes (optional)" maxlength="500" rows="2"></textarea>
+    </section>
+
+    <section class="rounded-lg bg-card p-5">
+      <h2 class="text-4xl">Order summary</h2>
+      <div id="summary"><p class="mt-2 text-muted-foreground">No items yet.</p></div>
+      <div class="mt-4 flex gap-2">
+        <input id="coupon" class="w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Coupon code" maxlength="40">
+        <button type="button" id="applyCoupon" class="rounded-md bg-secondary px-4 font-semibold">Apply</button>
+      </div>
+      <p id="couponMsg" class="mt-2 text-sm hidden"></p>
+      <div id="discountRow" class="mt-3 flex justify-between text-success hidden"><span id="discountLabel"></span><span id="discountAmt"></span></div>
+      <div class="mt-4 flex justify-between border-t border-border pt-3 text-xl font-semibold"><span>Total</span><span class="text-accent" id="total">₪0</span></div>
+      <p id="formErr" class="mt-3 text-destructive hidden"></p>
+      <button id="submitBtn" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed bg-primary text-primary-foreground shadow hover:bg-primary/90 px-4 py-2 mt-5 h-12 w-full font-display text-2xl" type="submit">Submit order</button>
+    </section>
+  </form>
+
+  <div class="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 px-5 py-3 backdrop-blur">
+    <div class="mx-auto flex max-w-3xl items-center justify-between">
+      <span class="text-muted-foreground" id="barCount">0 items</span>
+      <span class="text-xl font-semibold text-accent" id="barTotal">₪0</span>
+    </div>
   </div>
-</header>
-
-<main class="wrap">
-  <div id="banners"></div>
-  <section id="menu"><div class="loading"><span class="spinner"></span> Loading this week's menu…</div></section>
-
-  <section id="checkout" class="hidden">
-    <div class="panel">
-      <h2>Your details</h2>
-      <form id="orderForm" novalidate>
-        <label class="f" for="name">Full name</label>
-        <input class="in" id="name" name="name" autocomplete="name" required>
-        <label class="f" for="phone">Phone (WhatsApp)</label>
-        <input class="in" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-000-0000" required>
-        <label class="f">Pickup or delivery</label>
-        <div class="seg">
-          <label><input type="radio" name="fulfilment" value="Pickup" checked><span>Pickup</span></label>
-          <label><input type="radio" name="fulfilment" value="Delivery"><span>Delivery</span></label>
-        </div>
-        <div id="addrWrap" class="hidden">
-          <label class="f" for="address">Delivery address</label>
-          <input class="in" id="address" name="address" autocomplete="street-address">
-        </div>
-        <p id="pickupInfo" class="muted hidden"></p>
-        <label class="f" for="notes">Notes <span class="muted">(optional)</span></label>
-        <textarea class="in" id="notes" name="notes" placeholder="Slicing preferences, which free side you'd like, anything else"></textarea>
-      </form>
-    </div>
-    <div class="panel">
-      <h2>Order summary</h2>
-      <div id="summary"></div>
-      <div class="summary-total"><span>Total</span><span id="total">₪0</span></div>
-      <p class="muted">Payment on pickup or delivery.</p>
-      <button class="btn block" id="submitBtn" type="button">Submit order</button>
-      <div id="formErr" class="err" role="alert"></div>
-    </div>
-  </section>
-
-  <section id="done" class="hidden"></section>
-
-  <section id="reviewsTeaser" class="hidden">
-    <h2 class="cat">What people say</h2>
-    <div id="teaserList"></div>
-    <p><a href="testimonials.html">Read all reviews →</a></p>
-  </section>
+  <footer class="pb-20 text-center text-xs text-muted-foreground"><a href="testimonials.html">Reviews</a> · <a href="admin.html">Admin</a></footer>
 </main>
 
-<div class="cartbar hidden" id="cartbar">
-  <div class="wrap">
-    <div><span id="cartCount">0 items</span><br><strong id="cartTotal">₪0</strong></div>
-    <a class="btn light" href="#checkout">Checkout</a>
+<main id="done" class="flex min-h-screen items-center justify-center px-6 hidden">
+  <div class="max-w-md text-center">
+    <h1 class="text-6xl text-primary">Order received!</h1>
+    <p class="mt-4 text-muted-foreground" id="doneText"></p>
+    <a id="waLink" href="#" target="_blank" rel="noreferrer" class="mt-6 inline-block rounded-md bg-success px-6 py-3 font-semibold text-background">Send on WhatsApp</a>
+    <button type="button" id="again" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors text-primary underline-offset-4 hover:underline h-9 px-4 py-2 mt-4 w-full">Place another order</button>
   </div>
-</div>
-
-<footer class="site wrap">Dubin &amp; Sons Smokehouse · Kosher kitchen</footer>
+</main>
 
 <script src="assets/common.js"></script>
 <script>
-let PRODUCTS = [], SETTINGS = {};
-const cart = {}; // key `${pid}|${optIndex}` -> qty
-
 const $ = (s) => document.querySelector(s);
+const INPUT = "w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
+const BTN = "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
+const MINUS = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>';
+const PLUS = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+
+let PRODUCTS = [], SETTINGS = {}, COUPONS = [];
+let cart = {};          // "pid|optIndex" -> qty
+let coupon = null;      // {code, type, value}
+let sending = false;
 
 async function loadMenu() {
   const r = await post(API.public, { action: "menu" });
   const vr = r.valueRanges || [];
-  PRODUCTS = parseProducts(vr[0] && vr[0].values).filter((p) => p.active).sort((a, b) => a.sort - b.sort);
-  SETTINGS = parseSettings(vr[1] && vr[1].values);
+  const byName = (n) => (vr.find((x) => String(x.range || "").startsWith(n)) || {}).values;
+  PRODUCTS = parseProducts(byName("Products")).filter((p) => p.active).sort((a, b) => a.sort - b.sort);
+  SETTINGS = parseSettings(byName("Settings"));
+  const [, ...c] = byName("Coupons") || [[]];
+  COUPONS = c.filter((x) => x[0]).map((x) => ({ hash: String(x[0]), type: String(x[1] || "amount"), value: Number(x[2] || 0), active: x[3] === "" ? true : toBool(x[3]) }));
 }
 
-function usedAmount(pid) {
-  const p = PRODUCTS.find((x) => x.id === pid);
-  let a = 0;
-  for (const [k, q] of Object.entries(cart)) {
-    const [id, oi] = k.split("|");
-    if (id === pid && p.options[oi]) a += q * Number(p.options[oi].a || 0);
+const soldOut = (p) => p.outOfStock || (p.remaining != null && p.remaining <= 1e-9);
+const usedAmount = (p, c = cart) => p.options.reduce((s, o, i) => s + (Number(o.a) || 0) * (c[`${p.id}|${i}`] || 0), 0);
+function canAdd(p, i, c = cart) {
+  const o = p.options[i];
+  if (!o || soldOut(p) || o.out || (c[`${p.id}|${i}`] || 0) >= 50) return false;
+  if (p.remaining == null) return true;
+  const a = Number(o.a) || 0;
+  return a > 0 && usedAmount(p, c) + a <= p.remaining + 1e-9;
+}
+const isOpen = () => SETTINGS.ordering_open === "" || SETTINGS.ordering_open == null || toBool(SETTINGS.ordering_open);
+
+function lines() {
+  const out = [];
+  for (const p of PRODUCTS) p.options.forEach((o, i) => {
+    const q = cart[`${p.id}|${i}`] || 0;
+    if (q) out.push({ p, o, i, qty: q, name: p.name, size: o.l, price: Number(o.p) });
+  });
+  return out;
+}
+const freeSideCount = () => PRODUCTS.filter((p) => p.freeSide && !soldOut(p)).reduce((s, p) => s + p.options.reduce((t, o, i) => t + (cart[`${p.id}|${i}`] || 0), 0), 0);
+function totals() {
+  const subtotal = lines().reduce((s, l) => s + l.qty * l.price, 0);
+  const discount = coupon ? Math.min(subtotal, round2(coupon.type === "percent" ? subtotal * coupon.value / 100 : coupon.value)) : 0;
+  return { subtotal, discount, total: round2(subtotal - discount) };
+}
+function stockError() {
+  for (const p of PRODUCTS) {
+    const used = usedAmount(p);
+    if (!used && !lines().some((l) => l.p === p)) continue;
+    if (p.remaining != null && used > p.remaining + 1e-9) return `Not enough stock for ${p.name}. Please reduce the quantity.`;
+    if (soldOut(p) && lines().some((l) => l.p === p)) return `${p.name} is out of stock. Please remove it from your order.`;
   }
-  return a;
+  return "";
 }
-function available(p) {
-  if (p.outOfStock) return 0;
-  if (p.remaining == null) return Infinity;
-  return Math.max(0, p.remaining - usedAmount(p.id));
-}
-const isOpen = () => SETTINGS.ordering_open === "" || SETTINGS.ordering_open == null ? true : toBool(SETTINGS.ordering_open);
 
 function renderBanners() {
   let h = "";
-  if (!isOpen()) h += `<div class="banner closed"><strong>Orders are closed right now.</strong> Check back soon for next week's menu.</div>`;
-  if (SETTINGS.announcement) h += `<div class="banner">${esc(SETTINGS.announcement)}</div>`;
-  if (SETTINGS.order_deadline) h += `<div class="banner">⏰ ${esc(SETTINGS.order_deadline)}</div>`;
+  if (!isOpen()) h += `<div class="rounded-lg bg-card p-4 text-destructive">Orders are closed right now. Check back soon!</div>`;
+  if (SETTINGS.announcement) h += `<div class="rounded-lg border border-accent/50 bg-card p-4">${esc(SETTINGS.announcement)}</div>`;
+  if (SETTINGS.order_deadline) h += `<div class="rounded-lg border border-accent/50 bg-card p-4">${esc(SETTINGS.order_deadline)}</div>`;
+  if (SETTINGS.pickup_info) h += `<div class="rounded-lg border border-accent/50 bg-card p-4">${esc(SETTINGS.pickup_info)}</div>`;
   $("#banners").innerHTML = h;
-  if (SETTINGS.pickup_info) { $("#pickupInfo").textContent = SETTINGS.pickup_info; $("#pickupInfo").classList.remove("hidden"); }
+  $("#banners").classList.toggle("hidden", !h);
 }
 
 function renderMenu() {
-  const cats = [];
-  PRODUCTS.forEach((p) => { if (!cats.includes(p.category)) cats.push(p.category); });
-  let h = "";
-  for (const c of cats) {
-    h += `<h2 class="cat">${esc(c)}</h2>`;
-    for (const p of PRODUCTS.filter((x) => x.category === c)) {
-      const soldOut = p.outOfStock || (p.remaining != null && p.remaining <= 0.0001);
-      let pill = "";
-      if (soldOut) pill = `<span class="pill out">Sold out</span>`;
-      else if (p.remaining != null) {
-        const lowest = Math.min(...p.options.map((o) => Number(o.a) || 1));
-        pill = `<span class="pill ${p.remaining <= lowest * 3 ? "low" : ""}">${esc(fmtAmount(p.remaining, p.unit))} left</span>`;
-      }
-      if (p.badge && !soldOut) pill = `<span class="pill badge">${esc(p.badge)}</span> ` + pill;
-      h += `<article class="item ${soldOut ? "soldout" : ""}">
-        <div class="item-head"><h3>${esc(p.name)}</h3><span>${pill}</span></div>
-        ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
-        <div class="opts">`;
-      p.options.forEach((o, i) => {
+  const sections = [];
+  PRODUCTS.forEach((p) => { let s = sections.find((x) => x[0] === p.category); if (!s) sections.push((s = [p.category, []])); s[1].push(p); });
+  $("#menu").innerHTML = sections.map(([title, items]) => `<section><h2 class="border-b border-border pb-2 text-4xl text-primary">${esc(title)}</h2><div class="mt-4 space-y-4">${items.map((p) => {
+    const so = soldOut(p) || !isOpen();
+    return `<div class="rounded-lg bg-card p-4${so ? " opacity-60" : ""}"><h3 class="text-2xl">${esc(p.name)} ${soldOut(p) ? `<span class="ml-2 rounded bg-destructive px-2 py-0.5 align-middle text-sm text-destructive-foreground">Out of stock</span>` : ""}</h3>
+      <p class="text-sm text-muted-foreground">${esc(p.description)}</p>
+      <div class="mt-3 space-y-2">${p.options.map((o, i) => {
         const k = `${p.id}|${i}`, q = cart[k] || 0;
-        const canAdd = !soldOut && isOpen() && available(p) + 1e-9 >= Number(o.a || 0);
-        h += `<div class="opt"><div><div class="lbl">${esc(o.l)}</div><div class="price">${ils(o.p)}</div></div>
-          <div class="stepper" aria-label="Quantity for ${esc(p.name)} ${esc(o.l)}">
-            <button type="button" data-k="${k}" data-d="-1" ${q ? "" : "disabled"} aria-label="Remove one">−</button>
-            <output>${q}</output>
-            <button type="button" data-k="${k}" data-d="1" ${canAdd ? "" : "disabled"} aria-label="Add one">+</button>
-          </div></div>`;
-      });
-      h += `</div></article>`;
-    }
-  }
-  $("#menu").innerHTML = h || `<p class="loading">No items on the menu right now.</p>`;
+        const optOut = !so && !canAdd(p, i, {});
+        return `<div class="flex items-center justify-between gap-3"><span class="min-w-0">${esc(o.l)} <span class="font-semibold text-accent">${money(o.p)}</span>${optOut ? `<span class="block text-xs text-destructive">Out of stock</span>` : ""}</span>
+          ${so ? "" : `<div class="flex shrink-0 items-center gap-3">
+            <button class="${BTN} bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 h-9 w-9" type="button" data-k="${k}" data-d="-1" ${q ? "" : "disabled"} aria-label="Less ${esc(p.name)} ${esc(o.l)}">${MINUS}</button>
+            <span class="w-6 text-center font-semibold">${q}</span>
+            <button class="${BTN} bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 w-9" type="button" data-k="${k}" data-d="1" ${canAdd(p, i) ? "" : "disabled"} aria-label="More ${esc(p.name)} ${esc(o.l)}">${PLUS}</button>
+          </div>`}</div>`;
+      }).join("")}</div></div>`;
+  }).join("")}</div></section>`).join("") || `<p class="text-center text-muted-foreground">No items on the menu right now.</p>`;
 }
 
-function cartLines() {
-  const lines = [];
-  for (const [k, q] of Object.entries(cart)) {
-    if (!q) continue;
-    const [id, oi] = k.split("|");
-    const p = PRODUCTS.find((x) => x.id === id);
-    if (!p || !p.options[oi]) continue;
-    const o = p.options[oi];
-    lines.push({ p, o, q, total: q * Number(o.p), amount: q * Number(o.a || 0) });
-  }
-  return lines;
+function renderSummary() {
+  const L = lines(), X = freeSideCount(), t = totals();
+  $("#freeSide").classList.toggle("hidden", !X);
+  $("#freeSideText").textContent = `One free small side with each brisket (${X}).`;
+  $("#summary").innerHTML = L.length
+    ? `<ul class="mt-3 space-y-1">${L.map((l) => `<li class="flex justify-between"><span>${l.qty} × ${esc(l.name)} (${esc(l.size)})</span><span>${money(l.qty * l.price)}</span></li>`).join("")}${X ? `<li class="flex justify-between text-muted-foreground"><span>Free side: ${esc($("#freeSideSel").value)} ×${X}</span><span>₪0</span></li>` : ""}</ul>`
+    : `<p class="mt-2 text-muted-foreground">No items yet.</p>`;
+  $("#discountRow").classList.toggle("hidden", !(t.discount > 0));
+  if (coupon) { $("#discountLabel").textContent = `Discount (${coupon.code})`; $("#discountAmt").textContent = "−" + money(t.discount); }
+  $("#total").textContent = money(t.total);
+  $("#barTotal").textContent = money(t.total);
+  $("#barCount").textContent = `${L.reduce((s, l) => s + l.qty, 0)} items`;
+  const se = stockError();
+  showErr(se);
+  $("#submitBtn").disabled = sending || !!se || !isOpen();
 }
-
-function renderCart() {
-  const lines = cartLines();
-  const count = lines.reduce((s, l) => s + l.q, 0);
-  const total = lines.reduce((s, l) => s + l.total, 0);
-  $("#cartCount").textContent = `${count} item${count === 1 ? "" : "s"}`;
-  $("#cartTotal").textContent = ils(total);
-  $("#total").textContent = ils(total);
-  $("#cartbar").classList.toggle("hidden", !count);
-  document.body.classList.toggle("has-cart", !!count);
-  $("#checkout").classList.toggle("hidden", !isOpen());
-  $("#summary").innerHTML = lines.length
-    ? lines.map((l) => `<div class="summary-line"><span>${l.q} × ${esc(l.p.name)} <span class="muted">(${esc(l.o.l)})</span></span><span>${ils(l.total)}</span></div>`).join("")
-    : `<p class="muted">No items yet. Add something from the menu above.</p>`;
-  $("#submitBtn").disabled = !lines.length;
-}
+function showErr(msg) { $("#formErr").textContent = msg || ""; $("#formErr").classList.toggle("hidden", !msg); }
+function renderAll() { renderBanners(); renderMenu(); renderSummary(); }
 
 document.addEventListener("click", (e) => {
-  const b = e.target.closest(".stepper button");
-  if (!b) return;
+  const b = e.target.closest("button[data-k]");
+  if (!b || b.disabled) return;
   const k = b.dataset.k, d = Number(b.dataset.d);
-  cart[k] = Math.max(0, (cart[k] || 0) + d);
-  renderMenu(); renderCart();
+  const [pid, i] = k.split("|"); const p = PRODUCTS.find((x) => x.id === pid);
+  if (d > 0 && !canAdd(p, Number(i))) return;
+  cart[k] = Math.max(0, Math.min(50, (cart[k] || 0) + d));
+  renderMenu(); renderSummary();
+});
+$("#freeSideSel").addEventListener("change", renderSummary);
+
+$("#applyCoupon").addEventListener("click", async () => {
+  const msg = $("#couponMsg");
+  const code = normCode($("#coupon").value);
+  if (!code) { coupon = null; msg.classList.add("hidden"); renderSummary(); return; }
+  const h = await sha256(code);
+  const c = COUPONS.find((x) => x.hash === h && x.active);
+  coupon = c ? { code, type: c.type, value: c.value } : null;
+  msg.textContent = c ? "Coupon applied!" : "Invalid or expired coupon code.";
+  msg.className = "mt-2 text-sm " + (c ? "text-success" : "text-destructive");
+  renderSummary();
 });
 
-document.querySelectorAll('input[name="fulfilment"]').forEach((r) =>
-  r.addEventListener("change", () => $("#addrWrap").classList.toggle("hidden", r.value !== "Delivery" || !r.checked))
-);
-
+function orderMessage(o) {
+  const items = o.lines.map((l) => `• ${l.qty} × ${l.name} (${l.size}) — ₪${l.qty * l.price}`).join("\n");
+  return [`New order — Dubin & Sons`, `Name: ${o.name}`, `Phone: ${o.phone}`, ``, items,
+    o.freeSide ? `Free side: ${o.freeSide}` : ``, o.notes ? `Notes: ${o.notes}` : ``, ``,
+    o.discount ? `Coupon: ${o.couponCode} — discount ₪${o.discount}` : ``, `Total: ₪${o.total}`]
+    .filter((e, t, n) => e !== `` || n[t - 1] !== ``).join("\n");
+}
 function makeOrderId() {
   const d = new Date(), p = (n) => String(n).padStart(2, "0");
-  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `DS-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${rnd}`;
+  return `DS-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 }
 
-$("#submitBtn").addEventListener("click", async () => {
-  const err = $("#formErr"); err.textContent = "";
-  const name = $("#name").value.trim(), phone = $("#phone").value.trim();
-  const fulfilment = document.querySelector('input[name="fulfilment"]:checked').value;
-  const address = $("#address").value.trim(), notes = $("#notes").value.trim();
-  if (!name) return (err.textContent = "Please enter your name."), $("#name").focus();
-  if (waNumber(phone).length < 11) return (err.textContent = "Please enter a valid phone number."), $("#phone").focus();
-  if (fulfilment === "Delivery" && !address) return (err.textContent = "Please enter a delivery address."), $("#address").focus();
-
-  const btn = $("#submitBtn"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Placing order…`;
+$("#order").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showErr("");
+  const name = $("#name").value.trim(), phone = $("#phone").value.trim(), notes = $("#notes").value.trim();
+  if (!name) return showErr("Please enter your name.");
+  if (!/^[0-9+\-\s()]{9,20}$/.test(phone)) return showErr("Please enter a valid phone number.");
+  if (!lines().length) return showErr("Please choose at least one item.");
+  sending = true; $("#submitBtn").disabled = true; $("#submitBtn").textContent = "Sending…";
   try {
-    // Re-check stock with fresh numbers right before saving
-    await loadMenu();
-    if (!isOpen()) throw new Error("Orders just closed, sorry! Please check back next week.");
-    const short = [];
-    for (const p of PRODUCTS) {
-      const need = usedAmount(p.id);
-      if (!need) continue;
-      if (p.outOfStock || (p.remaining != null && need > p.remaining + 1e-9)) short.push(p.name);
-    }
-    if (short.length) { renderMenu(); renderCart(); throw new Error(`Sorry, not enough left of: ${short.join(", ")}. Please adjust your order.`); }
-
-    const lines = cartLines();
-    const total = lines.reduce((s, l) => s + l.total, 0);
-    const id = makeOrderId(), stamp = nowStamp(), batch = String(SETTINGS.batch || "");
-    const itemsText = lines.map((l) => `${l.q} × ${l.p.name} (${l.o.l})`).join("\n");
-    const itemsJson = JSON.stringify(lines.map((l) => ({ id: l.p.id, name: l.p.name, option: l.o.l, qty: l.q, price: Number(l.o.p) })));
-    const orderRows = [[id, stamp, batch, name, phone, fulfilment, address, notes, itemsText, total, "new", "", itemsJson]];
-    const itemRows = lines.map((l) => [id, batch, l.p.id, l.p.name, l.o.l, l.q, Math.round(l.amount * 1000) / 1000, l.total, "new"]);
-    const r = await post(API.public, {
-      action: "order", orderId: id, name, phone: waNumber(phone), total,
-      itemsText, orderRows: JSON.stringify(orderRows), itemRows: JSON.stringify(itemRows),
-    });
-    if (!r.ok) throw new Error("We couldn't save your order. Please try again or message us on WhatsApp.");
-    showDone(id, name, lines, total, fulfilment, address);
-  } catch (e) {
-    err.textContent = e.message || "Something went wrong. Please try again.";
+    await loadMenu();                       // fresh stock right before saving
+    if (!isOpen()) throw new Error("Orders are closed right now.");
+    const se = stockError(); if (se) { renderAll(); throw new Error(se); }
+    const L = lines(), t = totals(), X = freeSideCount();
+    const freeSide = X > 0 ? `${$("#freeSideSel").value} (×${X})` : "";
+    const id = makeOrderId(), batch = String(SETTINGS.batch || "");
+    const itemsText = L.map((l) => `${l.qty} × ${l.name} (${l.size})`).join("\n");
+    const itemsJson = JSON.stringify(L.map((l) => ({ id: l.p.id, name: l.name, option: l.size, qty: l.qty, price: l.price })));
+    const orderRows = [[id, nowStamp(), batch, name, phone, "", "", notes, itemsText, t.total, "new", "", itemsJson, freeSide, coupon ? coupon.code : "", t.discount || ""]];
+    const itemRows = L.map((l) => [id, batch, l.p.id, l.name, l.size, l.qty, round2(l.qty * (Number(l.o.a) || 0)), l.qty * l.price, "new"]);
+    const r = await post(API.public, { action: "order", orderId: id, orderRows: JSON.stringify(orderRows), itemRows: JSON.stringify(itemRows) });
+    if (!r.ok) throw new Error("Something went wrong saving your order. Please try again.");
+    const biz = waNumber(SETTINGS.whatsapp_number || "972507139418");
+    const link = `https://wa.me/${biz}?text=${encodeURIComponent(orderMessage({ name, phone, lines: L, freeSide, notes, total: t.total, discount: t.discount, couponCode: coupon && coupon.code }))}`;
+    $("#doneText").textContent = `Thanks ${name}. To confirm, send your order to us on WhatsApp — the message is already written for you.`;
+    $("#waLink").href = link;
+    $("#app").classList.add("hidden"); $("#done").classList.remove("hidden"); window.scrollTo(0, 0);
+    window.open(link, "_blank");
+  } catch (err) {
+    showErr(err.message || "Something went wrong");
   } finally {
-    btn.disabled = false; btn.textContent = "Submit order";
+    sending = false; $("#submitBtn").textContent = "Submit order"; renderSummary();
   }
 });
 
-function showDone(id, name, lines, total, fulfilment, address) {
-  const biz = waNumber(SETTINGS.whatsapp_number || "972507139418");
-  const msg = `Hi Dubin & Sons! I just placed order ${id}:\n` +
-    lines.map((l) => `${l.q} x ${l.p.name} (${l.o.l})`).join("\n") +
-    `\nTotal: ${total} NIS\n${fulfilment}${address ? ": " + address : ""}\n- ${name}`;
-  $("#done").innerHTML = `<div class="panel center">
-      <h2>Thank you, ${esc(name.split(" ")[0])}! 🔥</h2>
-      <p>Your order <strong>${esc(id)}</strong> is in. We'll confirm with you on WhatsApp.</p>
-      <div style="text-align:left;margin:14px 0">${lines.map((l) => `<div class="summary-line"><span>${l.q} × ${esc(l.p.name)} <span class="muted">(${esc(l.o.l)})</span></span><span>${ils(l.total)}</span></div>`).join("")}
-      <div class="summary-total"><span>Total</span><span>${ils(total)}</span></div></div>
-      <a class="btn wa block" href="https://wa.me/${biz}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send my order on WhatsApp</a>
-      <p class="muted" style="margin-top:12px">Payment on ${fulfilment === "Delivery" ? "delivery" : "pickup"}.</p>
-    </div>`;
-  for (const k in cart) delete cart[k];
-  ["#menu", "#checkout", "#banners", "#cartbar", "#reviewsTeaser"].forEach((s) => $(s).classList.add("hidden"));
-  document.body.classList.remove("has-cart");
-  $("#done").classList.remove("hidden");
-  window.scrollTo({ top: $("#done").offsetTop - 16, behavior: "smooth" });
-}
-
-async function loadTeaser() {
-  try {
-    const r = await post(API.public, { action: "testimonials" });
-    const rows = (r.values || []).filter((x) => x && x[1]).reverse().slice(0, 3);
-    if (!rows.length) return;
-    $("#teaserList").innerHTML = rows.map(([, who, rating, comment]) =>
-      `<div class="review">${starsHtml(rating)} <span class="who">${esc(String(who).split(" ")[0])}</span>${comment ? `<blockquote>“${esc(comment)}”</blockquote>` : ""}</div>`).join("");
-    $("#reviewsTeaser").classList.remove("hidden");
-  } catch {}
-}
+$("#again").addEventListener("click", async () => {
+  cart = {}; coupon = null; $("#coupon").value = ""; $("#couponMsg").classList.add("hidden");
+  $("#done").classList.add("hidden"); $("#app").classList.remove("hidden");
+  try { await loadMenu(); } catch {}
+  renderAll();
+});
 
 (async () => {
-  try {
-    await loadMenu();
-    renderBanners(); renderMenu(); renderCart();
-  } catch (e) {
-    $("#menu").innerHTML = `<p class="loading">We couldn't load the menu. Please refresh the page.</p>`;
-  }
-  loadTeaser();
+  try { await loadMenu(); renderAll(); }
+  catch { $("#menu").innerHTML = `<p class="text-center text-muted-foreground">We couldn't load the menu. Please refresh the page.</p>`; }
+  // keep stock fresh like the original (every 30s)
+  setInterval(async () => { if (sending || !$("#done").classList.contains("hidden")) return; try { await loadMenu(); renderMenu(); renderSummary(); } catch {} }, 30000);
 })();
 </script>
 </body>

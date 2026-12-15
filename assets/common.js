@@ -52,6 +52,7 @@ function parseProducts(values) {
         badge: String(g("badge") || ""),
         sold: Number(g("sold") || 0),
         remaining: g("remaining") === "" || g("remaining") == null ? null : Number(g("remaining")),
+        freeSide: toBool(g("free_side")),
       };
     })
     .filter(Boolean);
@@ -102,3 +103,13 @@ function fmtAmount(a, unit) {
   if (unit === "kg" && a < 1) return Math.round(a * 1000) + " g";
   return `${a} ${unit}`;
 }
+
+// Lovable-style money: ₪1,234.5
+const money = (n) => "₪" + Number(n || 0).toLocaleString("en-IL", { maximumFractionDigits: 2 });
+const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const normCode = (c) => String(c || "").trim().toUpperCase();

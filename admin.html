@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Admin · Dubin & Sons</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1b1714">
+<meta name="theme-color" content="#1a1613">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="assets/app.css">
 <style>
-  .topbar { background: var(--smoke); color: #f7efe3; padding: 14px 0; position: sticky; top: 0; z-index: 10; }
+  .topbar { background: var(--smoke); color: var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0; position: sticky; top: 0; z-index: 10; }
   .topbar .wrap { display: flex; justify-content: space-between; align-items: center; }
   .topbar a, .topbar button.linkish { color: #f7efe3; opacity: .8; font-size: 14px; background: none; border: 0; cursor: pointer; text-decoration: underline; }
   .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 4px; position: sticky; top: 52px; background: var(--paper); z-index: 9; }
-  .tabs button { flex: none; border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
-  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tabs button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: var(--ember); color: #fff; border-color: var(--ember); }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .row.between { justify-content: space-between; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -24,11 +25,11 @@
   .order.cancelled { opacity: .55; }
   .order h3 { margin: 0; font-size: 17px; }
   .order pre { font: 15px/1.5 var(--body); white-space: pre-wrap; margin: 8px 0; }
-  .st { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 6px; background: #efe5d6; }
-  .st.new { background: #fde9c8; color: var(--warn); } .st.done { background: #dcefdc; color: var(--ok); }
-  .st.cancelled { background: #f6dcd6; color: var(--bad); } .st.confirmed, .st.ready { background: #dde8f6; color: #2a4f86; }
-  .prep { background: var(--smoke); color: #f7efe3; border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; }
-  .prep h3 { margin: 0 0 8px; font: 600 20px var(--display); }
+  .st { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 4px; background: var(--chip); }
+  .st.new { color: var(--accent); } .st.done { color: var(--ok); }
+  .st.cancelled { color: var(--bad); } .st.confirmed, .st.ready { color: oklch(75% .1 240); }
+  .prep { background: var(--card); color: var(--ink); border: 1px solid oklch(72% .14 60 / .5); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; }
+  .prep h3 { margin: 0 0 8px; font: 400 28px var(--display); color: var(--accent); }
   .prep .line { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 15px; }
   .prep .sub { opacity: .7; font-size: 13px; }
   details.prod { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin: 10px 0; }
@@ -37,21 +38,21 @@
   details.prod .body { padding: 0 14px 14px; border-top: 1px solid var(--line); }
   details.prod.inactive > summary { opacity: .5; }
   .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .switch input { width: 42px; height: 24px; appearance: none; background: #d9cdbd; border-radius: 999px; position: relative; cursor: pointer; transition: .15s; margin: 0; }
+  .switch input { width: 42px; height: 24px; appearance: none; background: var(--line); border-radius: 999px; position: relative; cursor: pointer; transition: .15s; margin: 0; }
   .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .15s; }
   .switch input:checked { background: var(--ember); }
   .switch input:checked::after { left: 21px; }
-  .optrow { display: grid; grid-template-columns: 1.4fr 1fr 1fr 40px; gap: 6px; margin: 6px 0; align-items: center; }
+  .optrow { display: grid; grid-template-columns: 1.4fr 1fr 1fr 34px 40px; gap: 6px; margin: 6px 0; align-items: center; }
   .optrow .in { padding: 9px 10px; }
-  .iconbtn { border: 0; background: #efe5d6; border-radius: 8px; height: 40px; cursor: pointer; font-size: 18px; }
-  .stockbar { height: 6px; background: #efe5d6; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .iconbtn { border: 0; color: var(--ink); background: var(--chip); border-radius: 8px; height: 40px; cursor: pointer; font-size: 18px; }
+  .stockbar { height: 6px; background: var(--chip); border-radius: 99px; overflow: hidden; margin-top: 6px; }
   .stockbar span { display: block; height: 100%; background: var(--ember); }
-  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 50; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--smoke); padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 50; }
   .tiny { font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="topbar"><div class="wrap"><strong style="font-family:var(--display)">Dubin &amp; Sons · Admin</strong>
+<div class="topbar"><div class="wrap"><strong style="font-family:var(--display);font-size:22px;font-weight:400;letter-spacing:.03em">Admin</strong>
   <span class="row"><a href="index.html" target="_blank">View site</a><button class="linkish hidden" id="logout">Log out</button></span></div></div>
 
 <main class="wrap">
@@ -70,12 +71,14 @@
       <button data-tab="orders" class="on">Orders</button>
       <button data-tab="menu">Menu &amp; stock</button>
       <button data-tab="reviews">Reviews</button>
+      <button data-tab="coupons">Coupons</button>
       <button data-tab="settings">Settings</button>
       <button id="refresh" title="Refresh">↻</button>
     </div>
     <div id="tab-orders"></div>
     <div id="tab-menu" class="hidden"></div>
     <div id="tab-reviews" class="hidden"></div>
+    <div id="tab-coupons" class="hidden"></div>
     <div id="tab-settings" class="hidden"></div>
   </section>
 </main>
@@ -110,20 +113,21 @@ function rowsToObjects(values, keys) {
 }
 
 async function loadAll() {
-  const q = ["Products!A1:M300", "Orders!A1:M5000", "OrderItems!A1:I20000", "Testimonials!A1:H5000", "Settings!A1:B30"]
+  const q = ["Products!A1:N300", "Orders!A1:P5000", "OrderItems!A1:I20000", "Testimonials!A1:H5000", "Settings!A1:B30", "Coupons!A1:E300"]
     .map((r) => "ranges=" + encodeURIComponent(r)).join("&");
   const d = await adminCall("GET", `values:batchGet?${q}&valueRenderOption=UNFORMATTED_VALUE`);
   const v = (i) => (d.valueRanges[i] && d.valueRanges[i].values) || [[]];
   D.products = parseProducts(v(0)).sort((a, b) => a.sort - b.sort);
-  D.orders = rowsToObjects(v(1), ["id", "created", "batch", "name", "phone", "fulfilment", "address", "notes", "itemsText", "total", "status", "review", "itemsJson"]).filter((o) => o.id);
+  D.orders = rowsToObjects(v(1), ["id", "created", "batch", "name", "phone", "fulfilment", "address", "notes", "itemsText", "total", "status", "review", "itemsJson", "freeSide", "coupon", "discount"]).filter((o) => o.id);
   D.items = rowsToObjects(v(2), ["orderId", "batch", "pid", "pname", "option", "qty", "amount", "lineTotal", "status"]).filter((o) => o.orderId);
   D.reviews = rowsToObjects(v(3), ["id", "created", "orderId", "name", "rating", "comment", "itemsJson", "published"]).filter((o) => o.id);
   D.settingsRows = v(4);
   D.settings = parseSettings(v(4));
+  D.coupons = rowsToObjects(v(5), ["hash", "type", "value", "active", "code"]).filter((c) => c.hash);
   if (viewBatch == null) viewBatch = String(D.settings.batch || "");
 }
 
-function renderAll() { renderOrders(); renderMenu(); renderReviews(); renderSettings(); }
+function renderAll() { renderOrders(); renderMenu(); renderReviews(); renderCoupons(); renderSettings(); }
 
 /* ---------- Orders ---------- */
 function renderOrders() {
@@ -169,6 +173,8 @@ function renderOrders() {
       <div class="tiny">${esc(o.id)} · ${esc(o.created)}</div>
       <pre>${esc(o.itemsText)}</pre>
       <div class="row between"><strong>${ils(o.total)}</strong><span class="muted">${esc(o.fulfilment)}${o.address ? ": " + esc(o.address) : ""}</span></div>
+      ${o.freeSide ? `<p class="muted" style="margin:6px 0 0">Free side: ${esc(o.freeSide)}</p>` : ""}
+      ${o.coupon ? `<p class="muted" style="margin:6px 0 0">Coupon: ${esc(o.coupon)} (−${ils(o.discount || 0)})</p>` : ""}
       ${o.notes ? `<p class="muted" style="margin:6px 0 0">📝 ${esc(o.notes)}</p>` : ""}
       <div class="row" style="margin-top:10px">
         <a class="btn small ghost" href="tel:+${wa}">Call</a>
@@ -178,6 +184,7 @@ function renderOrders() {
         </select>
       </div>
       <div class="row" style="margin-top:8px">
+        <a class="btn small ghost" href="${esc(confirmWaLink(o))}" target="_blank" rel="noopener">Send confirmation</a>
         <a class="btn small wa" data-review="${esc(o.id)}" href="${esc(reviewWaLink(o))}" target="_blank" rel="noopener">Ask for review</a>
         ${o.review ? `<span class="tiny">Review ${esc(o.review)}</span>` : ""}
       </div>
@@ -186,6 +193,12 @@ function renderOrders() {
   $("#tab-orders").innerHTML = h;
 }
 
+function confirmWaLink(o) {
+  let items = []; try { items = JSON.parse(o.itemsJson || "[]"); } catch {}
+  const t = items.map((l) => `• ${l.qty} × ${l.name} (${l.option}) — ₪${l.qty * l.price}`).join("\n");
+  const msg = `Hi ${o.name}! Thanks for your order from Dubin & Sons Smokehouse:\n\n${t}${o.freeSide ? `\nFree side: ${o.freeSide}` : ""}${o.discount ? `\nCoupon: ${o.coupon} — discount ₪${o.discount}` : ""}\n\nTotal to pay: ₪${o.total}`;
+  return `https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(msg)}`;
+}
 function reviewLink(o) {
   let names = [];
   try { names = [...new Set(JSON.parse(o.itemsJson || "[]").map((i) => i.name))]; }
@@ -252,7 +265,7 @@ function prodForm(p) {
     </div>
     <label class="f">Description</label><input class="in" name="description" value="${esc(p.description)}">
     <label class="f">Quantity options</label>
-    <div class="optrow tiny"><span>Label</span><span>Price ₪</span><span>Uses (${esc(p.unit || "units")})</span><span></span></div>
+    <div class="optrow tiny"><span>Label</span><span>Price ₪</span><span>Uses (${esc(p.unit || "units")})</span><span>Out</span></div>
     <div data-opts>${p.options.map(optRow).join("")}</div>
     <button type="button" class="btn small ghost" data-addopt>+ Add option</button>
     <div class="grid2">
@@ -262,15 +275,17 @@ function prodForm(p) {
     <label class="f">Badge <span class="tiny">(optional, e.g. "New")</span></label><input class="in" name="badge" value="${esc(p.badge)}">
     <div class="row" style="margin:14px 0">
       <label class="switch"><input type="checkbox" name="out_of_stock" ${p.outOfStock ? "checked" : ""}> Mark sold out</label>
+      <label class="switch"><input type="checkbox" name="free_side" ${p.freeSide ? "checked" : ""}> Free small side</label>
       <label class="switch"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show on menu</label>
     </div>
     <button class="btn block">Save</button>
   </form>`;
 }
 const optRow = (o = { l: "", p: "", a: "" }) => `<div class="optrow">
-  <input class="in" data-o="l" value="${esc(o.l)}" placeholder="½ kg">
+  <input class="in" data-o="l" value="${esc(o.l)}" placeholder="1/2 kg">
   <input class="in" data-o="p" type="number" step="any" min="0" value="${esc(o.p)}" placeholder="150">
   <input class="in" data-o="a" type="number" step="any" min="0" value="${esc(o.a)}" placeholder="0.5">
+  <label class="center" title="This option is out of stock"><input type="checkbox" data-o="out" ${o.out ? "checked" : ""}></label>
   <button type="button" class="iconbtn" data-delopt aria-label="Remove option">×</button></div>`;
 
 function readProdForm(f, existing) {
@@ -279,6 +294,7 @@ function readProdForm(f, existing) {
     l: r.querySelector('[data-o="l"]').value.trim(),
     p: Number(r.querySelector('[data-o="p"]').value || 0),
     a: Number(r.querySelector('[data-o="a"]').value || 0),
+    ...(r.querySelector('[data-o="out"]').checked ? { out: true } : {}),
   })).filter((o) => o.l);
   const name = g("name").value.trim();
   return [
@@ -310,11 +326,13 @@ document.addEventListener("submit", async (e) => {
   try {
     if (row) {
       const p = D.products.find((x) => x.row === row);
-      await batchWrite([vals(`Products!A${row}:K${row}`, [readProdForm(f, p)])]);
+      await batchWrite([vals(`Products!A${row}:K${row}`, [readProdForm(f, p)]), vals(`Products!N${row}`, [[f.elements.free_side.checked ? "TRUE" : "FALSE"]])]);
     } else {
       const values = [readProdForm(f, null)];
       if (!values[0][2]) throw new Error("name");
-      await adminCall("POST", "values/Products!A1:K1:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", { values });
+      values[0].push("", "", f.elements.free_side.checked ? "TRUE" : "FALSE");
+      values[0][11] = values[0][12] = null;
+      await adminCall("POST", "values/Products!A1:N1:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", { values });
     }
     toast("Saved"); await refresh("menu");
   } catch { toast("Couldn't save. Check the fields and try again."); btn.disabled = false; btn.textContent = "Save"; }
@@ -370,6 +388,42 @@ document.addEventListener("change", async (e) => {
   catch { toast("Couldn't save."); e.target.checked = !e.target.checked; }
 });
 
+/* ---------- Coupons ---------- */
+function renderCoupons() {
+  const list = D.coupons || [];
+  $("#tab-coupons").innerHTML = `<form class="panel" id="couponForm" style="margin-top:8px">
+    <h2>New coupon</h2>
+    <label class="f">Code</label><input class="in" name="code" placeholder="e.g. FAMILY10" required>
+    <div class="grid2">
+      <div><label class="f">Type</label><select class="in" name="type"><option value="percent">% off</option><option value="amount">₪ off</option></select></div>
+      <div><label class="f">Value</label><input class="in" name="value" type="number" step="any" min="0" required placeholder="10"></div>
+    </div>
+    <button class="btn block" style="margin-top:14px">Add coupon</button>
+  </form>
+  ${list.length ? "" : `<p class="loading">No coupons yet.</p>`}
+  ${list.map((c) => `<div class="order"><div class="row between"><strong>${esc(c.code || "(hidden code)")}</strong>
+      <label class="switch"><input type="checkbox" data-coupon="${c.row}" ${c.active === "" || toBool(c.active) ? "checked" : ""}> Active</label></div>
+      <div class="muted">${c.type === "percent" ? `${esc(c.value)}% off` : `${ils(c.value)} off`}</div></div>`).join("")}`;
+}
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "couponForm") return;
+  e.preventDefault();
+  const f = e.target, code = normCode(f.elements.code.value), value = Number(f.elements.value.value || 0);
+  if (!code || !value) return toast("Enter a code and a value.");
+  if ((D.coupons || []).some((c) => normCode(c.code) === code)) return toast("That code already exists.");
+  try {
+    const hash = await sha256(code);
+    await adminCall("POST", "values/Coupons!A1:E1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS", { values: [[hash, f.elements.type.value, value, "TRUE", code]] });
+    toast("Coupon added"); await refresh("coupons");
+  } catch { toast("Couldn't add coupon."); }
+});
+document.addEventListener("change", async (e) => {
+  const row = e.target.dataset && e.target.dataset.coupon;
+  if (!row) return;
+  try { await batchWrite([vals(`Coupons!D${row}`, [[e.target.checked ? "TRUE" : "FALSE"]])]); toast(e.target.checked ? "Coupon on" : "Coupon off"); }
+  catch { toast("Couldn't save."); e.target.checked = !e.target.checked; }
+});
+
 /* ---------- Settings ---------- */
 function renderSettings() {
   const s = D.settings;
@@ -407,7 +461,7 @@ let currentTab = "orders";
 function showTab(t) {
   currentTab = t;
   document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
-  ["orders", "menu", "reviews", "settings"].forEach((x) => $("#tab-" + x).classList.toggle("hidden", x !== t));
+  ["orders", "menu", "reviews", "coupons", "settings"].forEach((x) => $("#tab-" + x).classList.toggle("hidden", x !== t));
 }
 document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 async function refresh(tab) {
