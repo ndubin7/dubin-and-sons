@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reviews · Dubin & Sons Smokehouse</title>
+<meta name="theme-color" content="#1b1714">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brandline">
+      <a class="logo-mark" href="index.html" style="color:inherit;text-decoration:none">Dubin &amp; Sons</a>
+      <nav><a href="index.html#menu">Order</a><a href="testimonials.html">Reviews</a></nav>
+    </div>
+    <p class="kicker">Reviews</p>
+    <h1>Straight from<br><em>the table.</em></h1>
+    <p class="sub" id="avg">What our customers say about the food.</p>
+    <a class="btn light" href="index.html#menu">Order now</a>
+  </div>
+</header>
+<main class="wrap">
+  <div id="list"><div class="loading"><span class="spinner"></span> Loading reviews…</div></div>
+</main>
+<footer class="site wrap">Dubin &amp; Sons Smokehouse · Kosher kitchen</footer>
+<script src="assets/common.js"></script>
+<script>
+(async () => {
+  const list = document.getElementById("list");
+  try {
+    const r = await post(API.public, { action: "testimonials" });
+    const rows = (r.values || []).filter((x) => x && x[1]).reverse();
+    if (!rows.length) { list.innerHTML = `<p class="loading">No reviews yet. Be the first after your next order!</p>`; return; }
+    const avg = rows.reduce((s, x) => s + Number(x[2] || 0), 0) / rows.length;
+    document.getElementById("avg").innerHTML = `${starsHtml(avg)} ${avg.toFixed(1)} average from ${rows.length} review${rows.length === 1 ? "" : "s"}`;
+    list.innerHTML = rows.map(([date, who, rating, comment, itemsJson]) => {
+      let items = []; try { items = JSON.parse(itemsJson || "[]"); } catch {}
+      const chips = items.filter((i) => i.rating).map((i) => `<span class="chip">${esc(i.name)} ${"★".repeat(Number(i.rating))}</span>`).join("");
+      const itemNotes = items.filter((i) => i.comment).map((i) => `<p class="muted" style="margin:6px 0 0"><strong>${esc(i.name)}:</strong> ${esc(i.comment)}</p>`).join("");
+      return `<article class="review">
+        ${starsHtml(rating)} <span class="who">${esc(String(who).split(" ")[0])}</span>
+        <span class="muted"> · ${esc(String(date).slice(0, 10))}</span>
+        ${comment ? `<blockquote>“${esc(comment)}”</blockquote>` : ""}
+        ${chips ? `<div class="chips">${chips}</div>` : ""}${itemNotes}
+      </article>`;
+    }).join("");
+  } catch {
+    list.innerHTML = `<p class="loading">Couldn't load reviews. Please refresh.</p>`;
+  }
+})();
+</script>
+</body>
+</html>

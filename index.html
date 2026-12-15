@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order Online · Dubin & Sons Smokehouse</title>
+<meta name="description" content="Order kosher smoked brisket, salmon, chicken, sides and bakery from Dubin & Sons Smokehouse.">
+<meta name="theme-color" content="#1b1714">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brandline">
+      <span class="logo-mark">Dubin &amp; Sons</span>
+      <nav><a href="#menu">Menu</a><a href="testimonials.html">Reviews</a></nav>
+    </div>
+    <p class="kicker">Kosher · Smokehouse</p>
+    <h1>Low &amp; slow,<br><em>made by family.</em></h1>
+    <p class="sub">Smoked brisket, salmon and chicken, homemade sides and fresh bakes. Order for this week below.</p>
+    <a class="btn light" href="#menu">Order now</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banners"></div>
+  <section id="menu"><div class="loading"><span class="spinner"></span> Loading this week's menu…</div></section>
+
+  <section id="checkout" class="hidden">
+    <div class="panel">
+      <h2>Your details</h2>
+      <form id="orderForm" novalidate>
+        <label class="f" for="name">Full name</label>
+        <input class="in" id="name" name="name" autocomplete="name" required>
+        <label class="f" for="phone">Phone (WhatsApp)</label>
+        <input class="in" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-000-0000" required>
+        <label class="f">Pickup or delivery</label>
+        <div class="seg">
+          <label><input type="radio" name="fulfilment" value="Pickup" checked><span>Pickup</span></label>
+          <label><input type="radio" name="fulfilment" value="Delivery"><span>Delivery</span></label>
+        </div>
+        <div id="addrWrap" class="hidden">
+          <label class="f" for="address">Delivery address</label>
+          <input class="in" id="address" name="address" autocomplete="street-address">
+        </div>
+        <p id="pickupInfo" class="muted hidden"></p>
+        <label class="f" for="notes">Notes <span class="muted">(optional)</span></label>
+        <textarea class="in" id="notes" name="notes" placeholder="Slicing preferences, which free side you'd like, anything else"></textarea>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Order summary</h2>
+      <div id="summary"></div>
+      <div class="summary-total"><span>Total</span><span id="total">₪0</span></div>
+      <p class="muted">Payment on pickup or delivery.</p>
+      <button class="btn block" id="submitBtn" type="button">Submit order</button>
+      <div id="formErr" class="err" role="alert"></div>
+    </div>
+  </section>
+
+  <section id="done" class="hidden"></section>
+
+  <section id="reviewsTeaser" class="hidden">
+    <h2 class="cat">What people say</h2>
+    <div id="teaserList"></div>
+    <p><a href="testimonials.html">Read all reviews →</a></p>
+  </section>
+</main>
+
+<div class="cartbar hidden" id="cartbar">
+  <div class="wrap">
+    <div><span id="cartCount">0 items</span><br><strong id="cartTotal">₪0</strong></div>
+    <a class="btn light" href="#checkout">Checkout</a>
+  </div>
+</div>
+
+<footer class="site wrap">Dubin &amp; Sons Smokehouse · Kosher kitchen</footer>
+
+<script src="assets/common.js"></script>
+<script>
+let PRODUCTS = [], SETTINGS = {};
+const cart = {}; // key `${pid}|${optIndex}` -> qty
+
+const $ = (s) => document.querySelector(s);
+
+async function loadMenu() {
+  const r = await post(API.public, { action: "menu" });
+  const vr = r.valueRanges || [];
+  PRODUCTS = parseProducts(vr[0] && vr[0].values).filter((p) => p.active).sort((a, b) => a.sort - b.sort);
+  SETTINGS = parseSettings(vr[1] && vr[1].values);
+}
+
+function usedAmount(pid) {
+  const p = PRODUCTS.find((x) => x.id === pid);
+  let a = 0;
+  for (const [k, q] of Object.entries(cart)) {
+    const [id, oi] = k.split("|");
+    if (id === pid && p.options[oi]) a += q * Number(p.options[oi].a || 0);
+  }
+  return a;
+}
+function available(p) {
+  if (p.outOfStock) return 0;
+  if (p.remaining == null) return Infinity;
+  return Math.max(0, p.remaining - usedAmount(p.id));
+}
+const isOpen = () => SETTINGS.ordering_open === "" || SETTINGS.ordering_open == null ? true : toBool(SETTINGS.ordering_open);
+
+function renderBanners() {
+  let h = "";
+  if (!isOpen()) h += `<div class="banner closed"><strong>Orders are closed right now.</strong> Check back soon for next week's menu.</div>`;
+  if (SETTINGS.announcement) h += `<div class="banner">${esc(SETTINGS.announcement)}</div>`;
+  if (SETTINGS.order_deadline) h += `<div class="banner">⏰ ${esc(SETTINGS.order_deadline)}</div>`;
+  $("#banners").innerHTML = h;
+  if (SETTINGS.pickup_info) { $("#pickupInfo").textContent = SETTINGS.pickup_info; $("#pickupInfo").classList.remove("hidden"); }
+}
+
+function renderMenu() {
+  const cats = [];
+  PRODUCTS.forEach((p) => { if (!cats.includes(p.category)) cats.push(p.category); });
+  let h = "";
+  for (const c of cats) {
+    h += `<h2 class="cat">${esc(c)}</h2>`;
+    for (const p of PRODUCTS.filter((x) => x.category === c)) {
+      const soldOut = p.outOfStock || (p.remaining != null && p.remaining <= 0.0001);
+      let pill = "";
+      if (soldOut) pill = `<span class="pill out">Sold out</span>`;
+      else if (p.remaining != null) {
+        const lowest = Math.min(...p.options.map((o) => Number(o.a) || 1));
+        pill = `<span class="pill ${p.remaining <= lowest * 3 ? "low" : ""}">${esc(fmtAmount(p.remaining, p.unit))} left</span>`;
+      }
+      if (p.badge && !soldOut) pill = `<span class="pill badge">${esc(p.badge)}</span> ` + pill;
+      h += `<article class="item ${soldOut ? "soldout" : ""}">
+        <div class="item-head"><h3>${esc(p.name)}</h3><span>${pill}</span></div>
+        ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
+        <div class="opts">`;
+      p.options.forEach((o, i) => {
+        const k = `${p.id}|${i}`, q = cart[k] || 0;
+        const canAdd = !soldOut && isOpen() && available(p) + 1e-9 >= Number(o.a || 0);
+        h += `<div class="opt"><div><div class="lbl">${esc(o.l)}</div><div class="price">${ils(o.p)}</div></div>
+          <div class="stepper" aria-label="Quantity for ${esc(p.name)} ${esc(o.l)}">
+            <button type="button" data-k="${k}" data-d="-1" ${q ? "" : "disabled"} aria-label="Remove one">−</button>
+            <output>${q}</output>
+            <button type="button" data-k="${k}" data-d="1" ${canAdd ? "" : "disabled"} aria-label="Add one">+</button>
+          </div></div>`;
+      });
+      h += `</div></article>`;
+    }
+  }
+  $("#menu").innerHTML = h || `<p class="loading">No items on the menu right now.</p>`;
+}
+
+function cartLines() {
+  const lines = [];
+  for (const [k, q] of Object.entries(cart)) {
+    if (!q) continue;
+    const [id, oi] = k.split("|");
+    const p = PRODUCTS.find((x) => x.id === id);
+    if (!p || !p.options[oi]) continue;
+    const o = p.options[oi];
+    lines.push({ p, o, q, total: q * Number(o.p), amount: q * Number(o.a || 0) });
+  }
+  return lines;
+}
+
+function renderCart() {
+  const lines = cartLines();
+  const count = lines.reduce((s, l) => s + l.q, 0);
+  const total = lines.reduce((s, l) => s + l.total, 0);
+  $("#cartCount").textContent = `${count} item${count === 1 ? "" : "s"}`;
+  $("#cartTotal").textContent = ils(total);
+  $("#total").textContent = ils(total);
+  $("#cartbar").classList.toggle("hidden", !count);
+  document.body.classList.toggle("has-cart", !!count);
+  $("#checkout").classList.toggle("hidden", !isOpen());
+  $("#summary").innerHTML = lines.length
+    ? lines.map((l) => `<div class="summary-line"><span>${l.q} × ${esc(l.p.name)} <span class="muted">(${esc(l.o.l)})</span></span><span>${ils(l.total)}</span></div>`).join("")
+    : `<p class="muted">No items yet. Add something from the menu above.</p>`;
+  $("#submitBtn").disabled = !lines.length;
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".stepper button");
+  if (!b) return;
+  const k = b.dataset.k, d = Number(b.dataset.d);
+  cart[k] = Math.max(0, (cart[k] || 0) + d);
+  renderMenu(); renderCart();
+});
+
+document.querySelectorAll('input[name="fulfilment"]').forEach((r) =>
+  r.addEventListener("change", () => $("#addrWrap").classList.toggle("hidden", r.value !== "Delivery" || !r.checked))
+);
+
+function makeOrderId() {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `DS-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${rnd}`;
+}
+
+$("#submitBtn").addEventListener("click", async () => {
+  const err = $("#formErr"); err.textContent = "";
+  const name = $("#name").value.trim(), phone = $("#phone").value.trim();
+  const fulfilment = document.querySelector('input[name="fulfilment"]:checked').value;
+  const address = $("#address").value.trim(), notes = $("#notes").value.trim();
+  if (!name) return (err.textContent = "Please enter your name."), $("#name").focus();
+  if (waNumber(phone).length < 11) return (err.textContent = "Please enter a valid phone number."), $("#phone").focus();
+  if (fulfilment === "Delivery" && !address) return (err.textContent = "Please enter a delivery address."), $("#address").focus();
+
+  const btn = $("#submitBtn"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Placing order…`;
+  try {
+    // Re-check stock with fresh numbers right before saving
+    await loadMenu();
+    if (!isOpen()) throw new Error("Orders just closed, sorry! Please check back next week.");
+    const short = [];
+    for (const p of PRODUCTS) {
+      const need = usedAmount(p.id);
+      if (!need) continue;
+      if (p.outOfStock || (p.remaining != null && need > p.remaining + 1e-9)) short.push(p.name);
+    }
+    if (short.length) { renderMenu(); renderCart(); throw new Error(`Sorry, not enough left of: ${short.join(", ")}. Please adjust your order.`); }
+
+    const lines = cartLines();
+    const total = lines.reduce((s, l) => s + l.total, 0);
+    const id = makeOrderId(), stamp = nowStamp(), batch = String(SETTINGS.batch || "");
+    const itemsText = lines.map((l) => `${l.q} × ${l.p.name} (${l.o.l})`).join("\n");
+    const itemsJson = JSON.stringify(lines.map((l) => ({ id: l.p.id, name: l.p.name, option: l.o.l, qty: l.q, price: Number(l.o.p) })));
+    const orderRows = [[id, stamp, batch, name, phone, fulfilment, address, notes, itemsText, total, "new", "", itemsJson]];
+    const itemRows = lines.map((l) => [id, batch, l.p.id, l.p.name, l.o.l, l.q, Math.round(l.amount * 1000) / 1000, l.total, "new"]);
+    const r = await post(API.public, {
+      action: "order", orderId: id, name, phone: waNumber(phone), total,
+      itemsText, orderRows: JSON.stringify(orderRows), itemRows: JSON.stringify(itemRows),
+    });
+    if (!r.ok) throw new Error("We couldn't save your order. Please try again or message us on WhatsApp.");
+    showDone(id, name, lines, total, fulfilment, address);
+  } catch (e) {
+    err.textContent = e.message || "Something went wrong. Please try again.";
+  } finally {
+    btn.disabled = false; btn.textContent = "Submit order";
+  }
+});
+
+function showDone(id, name, lines, total, fulfilment, address) {
+  const biz = waNumber(SETTINGS.whatsapp_number || "972507139418");
+  const msg = `Hi Dubin & Sons! I just placed order ${id}:\n` +
+    lines.map((l) => `${l.q} x ${l.p.name} (${l.o.l})`).join("\n") +
+    `\nTotal: ${total} NIS\n${fulfilment}${address ? ": " + address : ""}\n- ${name}`;
+  $("#done").innerHTML = `<div class="panel center">
+      <h2>Thank you, ${esc(name.split(" ")[0])}! 🔥</h2>
+      <p>Your order <strong>${esc(id)}</strong> is in. We'll confirm with you on WhatsApp.</p>
+      <div style="text-align:left;margin:14px 0">${lines.map((l) => `<div class="summary-line"><span>${l.q} × ${esc(l.p.name)} <span class="muted">(${esc(l.o.l)})</span></span><span>${ils(l.total)}</span></div>`).join("")}
+      <div class="summary-total"><span>Total</span><span>${ils(total)}</span></div></div>
+      <a class="btn wa block" href="https://wa.me/${biz}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send my order on WhatsApp</a>
+      <p class="muted" style="margin-top:12px">Payment on ${fulfilment === "Delivery" ? "delivery" : "pickup"}.</p>
+    </div>`;
+  for (const k in cart) delete cart[k];
+  ["#menu", "#checkout", "#banners", "#cartbar", "#reviewsTeaser"].forEach((s) => $(s).classList.add("hidden"));
+  document.body.classList.remove("has-cart");
+  $("#done").classList.remove("hidden");
+  window.scrollTo({ top: $("#done").offsetTop - 16, behavior: "smooth" });
+}
+
+async function loadTeaser() {
+  try {
+    const r = await post(API.public, { action: "testimonials" });
+    const rows = (r.values || []).filter((x) => x && x[1]).reverse().slice(0, 3);
+    if (!rows.length) return;
+    $("#teaserList").innerHTML = rows.map(([, who, rating, comment]) =>
+      `<div class="review">${starsHtml(rating)} <span class="who">${esc(String(who).split(" ")[0])}</span>${comment ? `<blockquote>“${esc(comment)}”</blockquote>` : ""}</div>`).join("");
+    $("#reviewsTeaser").classList.remove("hidden");
+  } catch {}
+}
+
+(async () => {
+  try {
+    await loadMenu();
+    renderBanners(); renderMenu(); renderCart();
+  } catch (e) {
+    $("#menu").innerHTML = `<p class="loading">We couldn't load the menu. Please refresh the page.</p>`;
+  }
+  loadTeaser();
+})();
+</script>
+</body>
+</html>

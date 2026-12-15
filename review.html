@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leave a Review · Dubin & Sons Smokehouse</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b1714">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brandline">
+      <a class="logo-mark" href="index.html" style="color:inherit;text-decoration:none">Dubin &amp; Sons</a>
+    </div>
+    <p class="kicker">Your feedback</p>
+    <h1>How was<br><em>the food?</em></h1>
+    <p class="sub" id="hello">Takes a minute. It really helps a small family business.</p>
+  </div>
+</header>
+<main class="wrap">
+  <form id="f" class="hidden" novalidate>
+    <div id="items"></div>
+    <div class="panel">
+      <h2>Overall</h2>
+      <div id="overallRate"></div>
+      <label class="f" for="comment">Anything you'd like to share?</label>
+      <textarea class="in" id="comment" placeholder="What did you love? Anything we can do better?"></textarea>
+      <label class="f" for="who">Name to show</label>
+      <input class="in" id="who" autocomplete="given-name">
+      <p class="muted">We may share your review on our site with your first name.</p>
+      <button class="btn block" type="submit" id="send">Send review</button>
+      <div class="err" id="err" role="alert"></div>
+    </div>
+  </form>
+  <div id="msg"></div>
+</main>
+<footer class="site wrap">Dubin &amp; Sons Smokehouse · Kosher kitchen</footer>
+<script src="assets/common.js"></script>
+<script>
+function rateHtml(name) {
+  let h = `<div class="rate" role="radiogroup" aria-label="Rating">`;
+  for (let i = 5; i >= 1; i--) h += `<input type="radio" id="${name}-${i}" name="${name}" value="${i}"><label for="${name}-${i}" title="${i} star${i > 1 ? "s" : ""}">★</label>`;
+  return h + `</div>`;
+}
+const val = (name) => { const c = document.querySelector(`input[name="${name}"]:checked`); return c ? Number(c.value) : 0; };
+
+const qs = new URLSearchParams(location.search);
+let data = null;
+try { data = b64urlDecode(qs.get("d") || ""); } catch {}
+const msg = document.getElementById("msg");
+
+if (!data || !data.o) {
+  msg.innerHTML = `<div class="panel center"><h2>Link not found</h2><p>This review link looks incomplete. Please use the link we sent you on WhatsApp.</p></div>`;
+} else {
+  const items = data.i || [];
+  document.getElementById("hello").textContent = `Hi ${String(data.n || "").split(" ")[0] || "there"}! Takes a minute. It really helps a small family business.`;
+  document.getElementById("items").innerHTML = items.map((name, k) => `
+    <div class="panel"><h2 style="font-size:20px">${esc(name)}</h2>${rateHtml("it" + k)}
+      <textarea class="in" id="ic${k}" style="margin-top:10px;min-height:60px" placeholder="Optional comment"></textarea></div>`).join("");
+  document.getElementById("overallRate").innerHTML = rateHtml("overall");
+  document.getElementById("who").value = String(data.n || "").split(" ")[0];
+  document.getElementById("f").classList.remove("hidden");
+
+  document.getElementById("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("err"); err.textContent = "";
+    const overall = val("overall");
+    if (!overall) return (err.textContent = "Please give an overall star rating.");
+    const ratings = items.map((name, k) => ({ name, rating: val("it" + k), comment: document.getElementById("ic" + k).value.trim() }));
+    const btn = document.getElementById("send"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Sending…`;
+    try {
+      const id = "R-" + Date.now().toString(36).toUpperCase();
+      const row = [[id, nowStamp(), data.o, document.getElementById("who").value.trim() || "Customer", overall,
+        document.getElementById("comment").value.trim(), JSON.stringify(ratings), "FALSE"]];
+      const r = await post(API.public, { action: "review", row: JSON.stringify(row) });
+      if (!r.ok) throw new Error();
+      document.getElementById("f").classList.add("hidden");
+      msg.innerHTML = `<div class="panel center"><h2>Thank you! 🙏</h2><p>We really appreciate it.</p><a class="btn" href="index.html#menu">Order again</a></div>`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      err.textContent = "Couldn't send your review. Please try again.";
+    } finally { btn.disabled = false; btn.textContent = "Send review"; }
+  });
+}
+</script>
+</body>
+</html>
