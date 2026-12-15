@@ -37,8 +37,8 @@
     <section id="freeSide" class="rounded-lg border border-accent/50 bg-card p-4 hidden">
       <h3 class="text-2xl text-accent">Your free small side</h3>
       <p class="text-sm text-muted-foreground" id="freeSideText"></p>
+      <p id="noFreeSide" class="mt-3 text-sm text-destructive hidden">Sorry, no free sides left right now.</p>
       <select id="freeSideSel" class="w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring mt-3">
-        <option>Coleslaw</option><option>Pickles</option><option>Half coleslaw, half pickles</option>
       </select>
     </section>
 
@@ -106,7 +106,28 @@ async function loadMenu() {
 }
 
 const soldOut = (p) => p.outOfStock || (p.remaining != null && p.remaining <= 1e-9);
-const usedAmount = (p, c = cart) => p.options.reduce((s, o, i) => s + (Number(o.a) || 0) * (c[`${p.id}|${i}`] || 0), 0);
+const baseUsed = (p, c = cart) => p.options.reduce((s, o, i) => s + (Number(o.a) || 0) * (c[`${p.id}|${i}`] || 0), 0);
+// Free sides: only sides that are in stock, and each free side uses the side's smallest size from its stock
+let freeChoice = "";
+const sideProducts = () => PRODUCTS.filter((p) => /side/i.test(p.category)).sort((a, b) => a.name.localeCompare(b.name));
+const smallAmt = (p) => { const a = p.options.map((o) => Number(o.a) || 0).filter((x) => x > 0); return a.length ? Math.min(...a) : 0; };
+function freeChoices(c = cart) {
+  const X = freeSideCount(c);
+  const ok = (p, share) => !soldOut(p) && smallAmt(p) > 0 && (p.remaining == null || baseUsed(p, c) + X * smallAmt(p) * share <= p.remaining + 1e-9);
+  const sides = sideProducts();
+  const list = sides.filter((p) => ok(p, 1)).map((p) => ({ label: p.name, parts: [[p, 1]] }));
+  const half = sides.filter((p) => ok(p, 0.5));
+  if (half.length === 2) list.push({ label: `Half ${half[0].name.toLowerCase()}, half ${half[1].name.toLowerCase()}`, parts: [[half[0], 0.5], [half[1], 0.5]] });
+  return list;
+}
+const currentChoice = (c = cart) => { const l = freeChoices(c); return l.find((x) => x.label === freeChoice) || l[0] || null; };
+function freeUsage(p, c = cart) {
+  if (!/side/i.test(p.category)) return 0;
+  const X = freeSideCount(c); if (!X) return 0;
+  const ch = currentChoice(c); const part = ch && ch.parts.find(([q]) => q === p);
+  return part ? X * smallAmt(p) * part[1] : 0;
+}
+const usedAmount = (p, c = cart) => baseUsed(p, c) + freeUsage(p, c);
 function canAdd(p, i, c = cart) {
   const o = p.options[i];
   if (!o || soldOut(p) || o.out || (c[`${p.id}|${i}`] || 0) >= 50) return false;
@@ -124,7 +145,7 @@ function lines() {
   });
   return out;
 }
-const freeSideCount = () => PRODUCTS.filter((p) => p.freeSide && !soldOut(p)).reduce((s, p) => s + p.options.reduce((t, o, i) => t + (cart[`${p.id}|${i}`] || 0), 0), 0);
+const freeSideCount = (c = cart) => PRODUCTS.filter((p) => p.freeSide && !soldOut(p)).reduce((s, p) => s + p.options.reduce((t, o, i) => t + (c[`${p.id}|${i}`] || 0), 0), 0);
 function totals() {
   const subtotal = lines().reduce((s, l) => s + l.qty * l.price, 0);
   const discount = coupon ? Math.min(subtotal, round2(coupon.type === "percent" ? subtotal * coupon.value / 100 : coupon.value)) : 0;
@@ -174,8 +195,12 @@ function renderSummary() {
   const L = lines(), X = freeSideCount(), t = totals();
   $("#freeSide").classList.toggle("hidden", !X);
   $("#freeSideText").textContent = `One free small side with each brisket (${X}).`;
+  const choices = X ? freeChoices() : [], ch = X ? currentChoice() : null;
+  $("#freeSideSel").innerHTML = choices.map((x) => `<option ${ch && x.label === ch.label ? "selected" : ""}>${esc(x.label)}</option>`).join("");
+  $("#freeSideSel").classList.toggle("hidden", !choices.length);
+  $("#noFreeSide").classList.toggle("hidden", !!choices.length);
   $("#summary").innerHTML = L.length
-    ? `<ul class="mt-3 space-y-1">${L.map((l) => `<li class="flex justify-between"><span>${l.qty} × ${esc(l.name)} (${esc(l.size)})</span><span>${money(l.qty * l.price)}</span></li>`).join("")}${X ? `<li class="flex justify-between text-muted-foreground"><span>Free side: ${esc($("#freeSideSel").value)} ×${X}</span><span>₪0</span></li>` : ""}</ul>`
+    ? `<ul class="mt-3 space-y-1">${L.map((l) => `<li class="flex justify-between"><span>${l.qty} × ${esc(l.name)} (${esc(l.size)})</span><span>${money(l.qty * l.price)}</span></li>`).join("")}${X && ch ? `<li class="flex justify-between text-muted-foreground"><span>Free side: ${esc(ch.label)} ×${X}</span><span>₪0</span></li>` : ""}</ul>`
     : `<p class="mt-2 text-muted-foreground">No items yet.</p>`;
   $("#discountRow").classList.toggle("hidden", !(t.discount > 0));
   if (coupon) { $("#discountLabel").textContent = `Discount (${coupon.code})`; $("#discountAmt").textContent = "−" + money(t.discount); }
@@ -198,7 +223,7 @@ document.addEventListener("click", (e) => {
   cart[k] = Math.max(0, Math.min(50, (cart[k] || 0) + d));
   renderMenu(); renderSummary();
 });
-$("#freeSideSel").addEventListener("change", renderSummary);
+$("#freeSideSel").addEventListener("change", (e) => { freeChoice = e.target.value; renderMenu(); renderSummary(); });
 
 $("#applyCoupon").addEventListener("click", async () => {
   const msg = $("#couponMsg");
@@ -237,12 +262,14 @@ $("#order").addEventListener("submit", async (e) => {
     if (!isOpen()) throw new Error("Orders are closed right now.");
     const se = stockError(); if (se) { renderAll(); throw new Error(se); }
     const L = lines(), t = totals(), X = freeSideCount();
-    const freeSide = X > 0 ? `${$("#freeSideSel").value} (×${X})` : "";
+    const ch = X > 0 ? currentChoice() : null;
+    const freeSide = ch ? `${ch.label} (×${X})` : "";
     const id = makeOrderId(), batch = String(SETTINGS.batch || "");
     const itemsText = L.map((l) => `${l.qty} × ${l.name} (${l.size})`).join("\n");
     const itemsJson = JSON.stringify(L.map((l) => ({ id: l.p.id, name: l.name, option: l.size, qty: l.qty, price: l.price })));
     const orderRows = [[id, nowStamp(), batch, name, phone, "", "", notes, itemsText, t.total, "new", "", itemsJson, freeSide, coupon ? coupon.code : "", t.discount || ""]];
     const itemRows = L.map((l) => [id, batch, l.p.id, l.name, l.size, l.qty, round2(l.qty * (Number(l.o.a) || 0)), l.qty * l.price, "new"]);
+    if (ch) ch.parts.forEach(([p, share]) => itemRows.push([id, batch, p.id, p.name, "Free small side", X * share, Math.round(X * smallAmt(p) * share * 1000) / 1000, 0, "new"]));
     const r = await post(API.public, { action: "order", orderId: id, orderRows: JSON.stringify(orderRows), itemRows: JSON.stringify(itemRows) });
     if (!r.ok) throw new Error("Something went wrong saving your order. Please try again.");
     const biz = waNumber(SETTINGS.whatsapp_number || "972507139418");
