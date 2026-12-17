@@ -147,7 +147,15 @@ function canAdd(p, i, c = cart) {
   const a = Number(o.a) || 0;
   return a > 0 && usedAmount(p, c) + a <= p.remaining + 1e-9;
 }
-const isOpen = () => SETTINGS.ordering_open === "" || SETTINGS.ordering_open == null || toBool(SETTINGS.ordering_open);
+const manualOpen = () => SETTINGS.ordering_open === "" || SETTINGS.ordering_open == null || toBool(SETTINGS.ordering_open);
+// Weekly cutoff: orders close Thursday 10:00 (Israel time) and reopen Saturday night (Sunday 00:00)
+function weeklyClosed() {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false })
+    .formatToParts(new Date()).map((p) => [p.type, p.value]));
+  const day = parts.weekday, mins = (Number(parts.hour) % 24) * 60 + Number(parts.minute);
+  return (day === "Thu" && mins >= 10 * 60) || day === "Fri" || day === "Sat";
+}
+const isOpen = () => manualOpen() && !weeklyClosed();
 
 function lines() {
   const out = [];
@@ -175,7 +183,9 @@ function stockError() {
 
 function renderBanners() {
   let h = "";
-  if (!isOpen()) h += `<div class="rounded-lg bg-card p-4 text-destructive">Orders are closed right now. Check back soon!</div>`;
+  if (!manualOpen()) h += `<div class="rounded-lg bg-card p-4 text-destructive">Orders are closed right now. Check back soon!</div>`;
+  else if (weeklyClosed()) h += `<div class="rounded-lg bg-card p-4 text-destructive">Orders for this week closed Thursday at 10:00. Ordering reopens Saturday night.</div>`;
+  else h += `<div class="rounded-lg border border-accent/50 bg-card p-4">Orders close Thursday at 10:00.</div>`;
   if (SETTINGS.announcement) h += `<div class="rounded-lg border border-accent/50 bg-card p-4">${esc(SETTINGS.announcement)}</div>`;
   if (SETTINGS.order_deadline) h += `<div class="rounded-lg border border-accent/50 bg-card p-4">${esc(SETTINGS.order_deadline)}</div>`;
   if (SETTINGS.pickup_info) h += `<div class="rounded-lg border border-accent/50 bg-card p-4">${esc(SETTINGS.pickup_info)}</div>`;
@@ -288,7 +298,7 @@ $("#order").addEventListener("submit", async (e) => {
   sending = true; $("#submitBtn").disabled = true; $("#submitBtn").textContent = "Sending…";
   try {
     await loadMenu();                       // fresh stock right before saving
-    if (!isOpen()) throw new Error("Orders are closed right now.");
+    if (!isOpen()) throw new Error(weeklyClosed() ? "Orders for this week closed Thursday at 10:00." : "Orders are closed right now.");
     const se = stockError(); if (se) { renderAll(); throw new Error(se); }
     const L = lines(), t = totals(), X = freeSideCount();
     const ch = X > 0 ? currentChoice() : null;
