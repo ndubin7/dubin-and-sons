@@ -269,7 +269,8 @@ function orderMessage(o) {
   const items = o.lines.map((l) => `• ${l.qty} × ${l.name} (${l.size}) — ₪${l.qty * l.price}`).join("\n");
   return [`New order — Dubin & Sons`, `Name: ${o.name}`, `Phone: ${o.phone}`, ``, items,
     o.freeSide ? `Free side: ${o.freeSide}` : ``, o.notes ? `Notes: ${o.notes}` : ``, ``,
-    o.discount ? `Coupon: ${o.couponCode} — discount ₪${o.discount}` : ``, `Total: ₪${o.total}`]
+    o.discount ? `Coupon: ${o.couponCode} — discount ₪${o.discount}` : ``, `Total: ₪${o.total}`, ``,
+    `Payment: bit or PayBox to ${SETTINGS.payment_name || "Lulu"} (${payPhone()})${String(SETTINGS.paybox_link || "").trim() ? `\nPayBox link: ${String(SETTINGS.paybox_link).trim()}` : ""}`]
     .filter((e, t, n) => e !== `` || n[t - 1] !== ``).join("\n");
 }
 function makeOrderId() {
