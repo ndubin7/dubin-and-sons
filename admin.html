@@ -196,7 +196,9 @@ function renderOrders() {
 function confirmWaLink(o) {
   let items = []; try { items = JSON.parse(o.itemsJson || "[]"); } catch {}
   const t = items.map((l) => `• ${l.qty} × ${l.name} (${l.option}) — ₪${l.qty * l.price}`).join("\n");
-  const msg = `Hi ${o.name}! Thanks for your order from Dubin & Sons Smokehouse:\n\n${t}${o.freeSide ? `\nFree side: ${o.freeSide}` : ""}${o.discount ? `\nCoupon: ${o.coupon} — discount ₪${o.discount}` : ""}\n\nTotal to pay: ₪${o.total}`;
+  const pb = String(D.settings.paybox_link || "").trim();
+  const pay = `\n\nYou can pay with bit or PayBox to ${D.settings.payment_name || "Lulu"}: ${D.settings.payment_phone || "050-248-0177"}${pb ? `\nPayBox link: ${pb}` : ""}`;
+  const msg = `Hi ${o.name}! Thanks for your order from Dubin & Sons Smokehouse:\n\n${t}${o.freeSide ? `\nFree side: ${o.freeSide}` : ""}${o.discount ? `\nCoupon: ${o.coupon} — discount ₪${o.discount}` : ""}\n\nTotal to pay: ₪${o.total}${pay}`;
   return `https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(msg)}`;
 }
 function reviewLink(o) {
@@ -435,6 +437,9 @@ function renderSettings() {
     <label class="f">Order deadline note</label><input class="in" name="order_deadline" value="${esc(s.order_deadline)}" placeholder="e.g. Orders close Wednesday 20:00">
     <label class="f">Pickup info</label><input class="in" name="pickup_info" value="${esc(s.pickup_info)}" placeholder="Shown when customers choose pickup">
     <label class="f">WhatsApp number for orders</label><input class="in" name="whatsapp_number" value="${esc(s.whatsapp_number)}" inputmode="tel">
+    <label class="f">Payments go to (name)</label><input class="in" name="payment_name" value="${esc(s.payment_name || "Lulu")}">
+    <label class="f">bit / PayBox number</label><input class="in" name="payment_phone" value="${esc(s.payment_phone || "050-248-0177")}" inputmode="tel">
+    <label class="f">PayBox payment link <span class="tiny">(optional, from the PayBox app)</span></label><input class="in" name="paybox_link" value="${esc(s.paybox_link)}" placeholder="https://...">
     <button class="btn block" style="margin-top:16px">Save settings</button>
   </form>
   <p class="tiny center">Admin password is set in Make (scenario "Dubin &amp; Sons - admin API").</p>`;
@@ -451,6 +456,10 @@ document.addEventListener("submit", async (e) => {
       ["order_deadline", clean(g("order_deadline").value.trim())],
       ["pickup_info", clean(g("pickup_info").value.trim())],
       ["whatsapp_number", "'" + waNumber(g("whatsapp_number").value)],
+    ]), vals("Settings!A7:B9", [
+      ["payment_name", clean(g("payment_name").value.trim())],
+      ["payment_phone", "'" + g("payment_phone").value.trim()],
+      ["paybox_link", clean(g("paybox_link").value.trim())],
     ])]);
     toast("Settings saved"); await refresh("settings");
   } catch { toast("Couldn't save settings."); }

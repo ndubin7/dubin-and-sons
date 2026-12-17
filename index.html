@@ -60,6 +60,7 @@
       <div id="discountRow" class="mt-3 flex justify-between text-success hidden"><span id="discountLabel"></span><span id="discountAmt"></span></div>
       <div class="mt-4 flex justify-between border-t border-border pt-3 text-xl font-semibold"><span>Total</span><span class="text-accent" id="total">₪0</span></div>
       <p id="formErr" class="mt-3 text-destructive hidden"></p>
+      <p class="mt-3 text-sm text-muted-foreground" id="payNote"></p>
       <button id="submitBtn" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed bg-primary text-primary-foreground shadow hover:bg-primary/90 px-4 py-2 mt-5 h-12 w-full font-display text-2xl" type="submit">Submit order</button>
     </section>
   </form>
@@ -78,6 +79,17 @@
     <h1 class="text-6xl text-primary">Order received!</h1>
     <p class="mt-4 text-muted-foreground" id="doneText"></p>
     <a id="waLink" href="#" target="_blank" rel="noreferrer" class="mt-6 inline-block rounded-md bg-success px-6 py-3 font-semibold text-background">Send on WhatsApp</a>
+    <section class="mt-6 rounded-lg border border-accent/50 bg-card p-4 text-left">
+      <h3 class="text-2xl text-accent">How to pay</h3>
+      <p class="mt-2">Total to pay: <span class="font-semibold text-accent" id="payTotal"></span></p>
+      <p class="mt-2 text-muted-foreground">Pay with <strong>bit</strong> or <strong>PayBox</strong> to <span id="payName">Lulu</span>:</p>
+      <div class="mt-3 flex items-center justify-between gap-3">
+        <span class="text-xl font-semibold" id="payPhone" dir="ltr"></span>
+        <button type="button" id="copyPhone" class="rounded-md bg-secondary px-4 py-2 font-semibold">Copy number</button>
+      </div>
+      <a id="payboxLink" href="#" target="_blank" rel="noreferrer" class="mt-3 block rounded-md bg-primary px-4 py-2 text-center font-semibold text-primary-foreground hidden">Pay with PayBox</a>
+      <p class="mt-3 text-sm text-muted-foreground">Please add your name in the payment note.</p>
+    </section>
     <button type="button" id="again" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors text-primary underline-offset-4 hover:underline h-9 px-4 py-2 mt-4 w-full">Place another order</button>
   </div>
 </main>
@@ -212,7 +224,23 @@ function renderSummary() {
   $("#submitBtn").disabled = sending || !!se || !isOpen();
 }
 function showErr(msg) { $("#formErr").textContent = msg || ""; $("#formErr").classList.toggle("hidden", !msg); }
-function renderAll() { renderBanners(); renderMenu(); renderSummary(); }
+const payPhone = () => String(SETTINGS.payment_phone || "050-248-0177");
+function renderPay() {
+  const name = String(SETTINGS.payment_name || "Lulu");
+  $("#payName").textContent = name; $("#payPhone").textContent = payPhone();
+  $("#payNote").textContent = `Payment by bit or PayBox to ${name} (${payPhone()}) after you order.`;
+  const pb = String(SETTINGS.paybox_link || "").trim();
+  $("#payboxLink").classList.toggle("hidden", !/^https:\/\//.test(pb));
+  if (pb) $("#payboxLink").href = pb;
+}
+$("#copyPhone").addEventListener("click", async () => {
+  const num = payPhone().replace(/\D/g, "");
+  try { await navigator.clipboard.writeText(num); } catch {
+    const t = document.createElement("textarea"); t.value = num; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove();
+  }
+  $("#copyPhone").textContent = "Copied!"; setTimeout(() => ($("#copyPhone").textContent = "Copy number"), 1500);
+});
+function renderAll() { renderBanners(); renderMenu(); renderSummary(); renderPay(); }
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-k]");
@@ -276,6 +304,8 @@ $("#order").addEventListener("submit", async (e) => {
     const link = `https://wa.me/${biz}?text=${encodeURIComponent(orderMessage({ name, phone, lines: L, freeSide, notes, total: t.total, discount: t.discount, couponCode: coupon && coupon.code }))}`;
     $("#doneText").textContent = `Thanks ${name}. To confirm, send your order to us on WhatsApp — the message is already written for you.`;
     $("#waLink").href = link;
+    $("#payTotal").textContent = money(t.total);
+    renderPay();
     $("#app").classList.add("hidden"); $("#done").classList.remove("hidden"); window.scrollTo(0, 0);
     window.open(link, "_blank");
   } catch (err) {
